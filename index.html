@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for keyzia monica</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Georgia,serif}
+body{
+  background:linear-gradient(180deg,#020824,#081a3a,#0b3c78);
+  color:#fff;
+  overflow:hidden;
+}
+
+/* slider */
+.slider{
+  width:100vw;
+  height:100vh;
+  position:relative;
+}
+.slide{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:48px 26px;
+  text-align:center;
+  opacity:0;
+  transform:scale(1.06);
+  transition:1.5s ease;
+}
+.slide.active{
+  opacity:1;
+  transform:scale(1);
+  z-index:1;
+}
+
+/* text */
+h1{font-size:2.6em}
+p{
+  max-width:720px;
+  line-height:1.9;
+  font-size:1.05em;
+  opacity:.95;
+  margin-top:16px;
+}
+
+/* heartbeat */
+.heartbeat{
+  animation:beat 1.9s infinite;
+}
+@keyframes beat{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+
+/* typing */
+.typing::after{
+  content:'|';
+  animation:blink 1s infinite;
+}
+@keyframes blink{
+  0%,50%{opacity:1}
+  51%,100%{opacity:0}
+}
+
+/* candle */
+.candle{
+  margin-top:28px;
+  width:52px;
+  height:130px;
+  background:#fff;
+  border-radius:12px;
+  position:relative;
+}
+.flame{
+  width:26px;
+  height:26px;
+  background:radial-gradient(circle,#ffd86b,#ff9f1c);
+  border-radius:50%;
+  position:absolute;
+  top:-20px;
+  left:13px;
+  animation:flicker .18s infinite;
+}
+@keyframes flicker{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+
+/* progress */
+.progress{
+  position:fixed;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:8px;
+}
+.dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:rgba(255,255,255,.25);
+}
+.dot.active{background:#fff}
+
+/* hint */
+.hint{
+  position:fixed;
+  bottom:56px;
+  width:100%;
+  text-align:center;
+  font-size:.9em;
+  opacity:.5;
+}
+
+/* vignette */
+.vignette{
+  position:fixed;
+  inset:0;
+  box-shadow:inset 0 0 160px rgba(0,0,0,.7);
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="vignette"></div>
+
+<audio id="music" loop>
+  <source src="music.mp3">
+</audio>
+<audio id="ambience" loop>
+  <source src="ambience.mp3">
+</audio>
+
+<div class="slider">
+
+  <!-- slide 1 -->
+  <div class="slide active">
+    <h1>for <span class="heartbeat">keyzia monica</span></h1>
+    <p class="typing" data-text="aku bikin ini ga buru-buru. semoga kamu bacanya juga pelan-pelan."></p>
+  </div>
+
+  <!-- slide 2 -->
+  <div class="slide">
+    <p class="typing" data-text="hari ini ulang tahun kamu. dan jujur aja, aku bersyukur kamu ada."></p>
+  </div>
+
+  <!-- slide 3 (konflik) -->
+  <div class="slide">
+    <p class="typing" data-text="beberapa hari kemarin kita ga baik-baik aja. ada kata yang keucap, ada sikap yang mungkin nyakitin."></p>
+  </div>
+
+  <!-- slide 4 (validasi) -->
+  <div class="slide">
+    <p class="typing" data-text="aku tau ga semua hal harus langsung beres. tapi aku mau kamu tau, perasaan kamu tetap penting buat aku."></p>
+  </div>
+
+  <!-- slide 5 (refleksi) -->
+  <div class="slide">
+    <p class="typing" data-text="kalau aku pernah bikin kamu ngerasa sendirian, itu bukan karena aku ga peduli. mungkin aku cuma belum cukup pinter ngejagain caranya."></p>
+  </div>
+
+  <!-- slide 6 (harapan) -->
+  <div class="slide">
+    <p class="typing" data-text="aku ga janji selalu sempurna. tapi aku mau belajar, pelan-pelan, kalau itu sama kamu."></p>
+  </div>
+
+  <!-- slide 7 (candle) -->
+  <div class="slide">
+    <p>tutup mata sebentar.</p>
+    <div class="candle">
+      <div class="flame"></div>
+    </div>
+  </div>
+
+  <!-- slide 8 (ending) -->
+  <div class="slide">
+    <p class="typing" data-text="kalau suatu hari kamu capek sama aku, atau sama dunia, semoga kamu inget: kamu pernah dicintai dengan cara yang jujur."></p>
+    <p style="margin-top:22px;opacity:.6">— dari aku.</p>
+  </div>
+
+</div>
+
+<div class="hint">tap atau swipe pelan</div>
+<div class="progress" id="progress"></div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const progress=document.getElementById('progress');
+let index=0;
+let typingDone=false;
+
+// dots
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  progress.appendChild(d);
+});
+const dots=document.querySelectorAll('.dot');
+
+// typing effect
+function typeText(el, text){
+  el.textContent='';
+  let i=0;
+  const t=setInterval(()=>{
+    el.textContent+=text[i];
+    i++;
+    if(i>=text.length){
+      clearInterval(t);
+      el.classList.remove('typing');
+      typingDone=true;
+    }
+  },40);
+}
+
+// show slide
+function show(i){
+  slides.forEach(s=>s.classList.remove('active'));
+  dots.forEach(d=>d.classList.remove('active'));
+  slides[i].classList.add('active');
+  dots[i].classList.add('active');
+
+  const t=slides[i].querySelector('.typing');
+  typingDone=false;
+  if(t){
+    typeText(t, t.dataset.text);
+  } else {
+    typingDone=true;
+  }
+}
+
+// interaction
+document.body.addEventListener('click',()=>{
+  const music=document.getElementById('music');
+  const ambience=document.getElementById('ambience');
+  music.volume=.45;
+  ambience.volume=.25;
+  music.play();
+  ambience.play();
+
+  if(!typingDone) return;
+
+  index++;
+  if(index>=slides.length) index=slides.length-1;
+  show(index);
+});
+
+// init first typing
+show(0);
+</script>
+
+</body>
+</html>
